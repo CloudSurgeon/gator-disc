@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#104f47" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta
+      name="description"
+      content="Gator Disc — Flick discs into Florida alligator ponds, wade in to rescue your bag, dodge snapping gators, and unlock outrageous Florida fashion!"
+    />
+    <title>Gator Disc — Florida Pond Disc Rescue</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app-shell">
+      <div id="game-stage" class="layout-portrait">
+        <canvas id="game-canvas" aria-label="Gator Disc game pond"></canvas>
+
+        <!-- Live HUD Overlay -->
+        <header id="hud" class="hud hidden" aria-live="polite">
+          <div class="hud-left">
+            <div class="portrait-badge" id="hud-portrait-wrap">
+              <img
+                id="hud-portrait"
+                src="./assets/hero-confident.jpg"
+                alt="Player reaction portrait"
+              />
+              <span class="hp-pip-bar" id="hud-wardrobe-state" title="Outfit integrity">
+                <span class="wardrobe-tag" id="hud-outfit-label">FLEECE</span>
+              </span>
+            </div>
+            <div class="hud-stats">
+              <div class="hud-row">
+                <span class="pill pill-hole" id="hud-hole">HOLE 1/9</span>
+                <span class="pill pill-discs" id="hud-discs">0/1 DISC</span>
+              </div>
+              <div class="hud-row">
+                <span class="pill pill-score" id="hud-score">0 PTS</span>
+                <span class="pill pill-bucks" id="hud-bucks">$0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-controls">
+            <button
+              id="btn-orientation"
+              class="icon-btn"
+              type="button"
+              title="Switch Portrait / Landscape"
+              aria-label="Switch Portrait or Landscape mode"
+            >
+              <span id="orientation-icon">AUTO</span>
+            </button>
+            <button
+              id="btn-sfx"
+              class="icon-btn"
+              type="button"
+              title="Toggle Sound Effects"
+              aria-label="Toggle Sound Effects"
+            >
+              SFX
+            </button>
+            <button
+              id="btn-music"
+              class="icon-btn"
+              type="button"
+              title="Toggle Swamp Groove Music"
+              aria-label="Toggle Music"
+            >
+              ♪
+            </button>
+            <button
+              id="btn-pause"
+              class="icon-btn"
+              type="button"
+              title="Pause Game"
+              aria-label="Pause Game"
+            >
+              ❚❚
+            </button>
+          </div>
+        </header>
+
+        <!-- Dynamic Commentary Banner -->
+        <div id="banner-toast" class="banner-toast hidden" role="status">
+          <span id="banner-text"></span>
+        </div>
+
+        <!-- Boss Health / Threat Banner -->
+        <div id="boss-banner" class="boss-banner hidden">
+          <span class="boss-label">🐊 CHOMPERS THE MEGA-GATOR</span>
+          <span class="boss-sub" id="boss-status">GUARDING THE GOLDEN DISC!</span>
+        </div>
+
+        <!-- Splash-Dash Mobile Action Button -->
+        <button
+          id="btn-dash"
+          class="dash-btn hidden"
+          type="button"
+          aria-label="Splash Dash Dodge"
+        >
+          <svg class="dash-ring" viewBox="0 0 80 80" aria-hidden="true">
+            <circle class="dash-ring-bg" cx="40" cy="40" r="35" />
+            <circle class="dash-ring-fill" id="dash-ring-fill" cx="40" cy="40" r="35" />
+          </svg>
+          <span class="dash-label">DASH</span>
+          <span class="dash-sub">SPLASH!</span>
+        </button>
+
+        <!-- Aim Hint Pill -->
+        <div id="aim-hint" class="aim-hint hidden">
+          PULL BACK &amp; FLICK TO THROW!
+        </div>
+
+        <!-- TITLE SCREEN -->
+        <section id="screen-title" class="overlay-screen">
+          <div class="title-card">
+            <div class="title-hero-row">
+              <div class="hero-medallion">
+                <img
+                  src="./assets/hero-confident.jpg"
+                  alt="Hero in red Oklahoma cap holding a disc"
+                />
+                <span class="medallion-sticker">FL MAN PRO</span>
+              </div>
+              <div class="title-heading-block">
+                <h1 class="game-logo">
+                  <span class="logo-top">GATOR</span>
+                  <span class="logo-bottom">DISC</span>
+                </h1>
+                <p class="tagline">
+                  Shank it in the drink. Wade in. Outrun Florida's finest.
+                </p>
+              </div>
+            </div>
+
+            <div class="name-picker-row">
+              <label for="player-name-input" class="input-label">GOLFER NAME</label>
+              <input
+                id="player-name-input"
+                type="text"
+                maxlength="16"
+                value="Sooner"
+                placeholder="Sooner"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="mode-toggle-row">
+              <span class="input-label">SCREEN MODE</span>
+              <div class="segmented" id="title-orientation-group">
+                <button type="button" class="seg-btn active" data-orient="auto">Auto</button>
+                <button type="button" class="seg-btn" data-orient="portrait">Portrait</button>
+                <button type="button" class="seg-btn" data-orient="landscape">Landscape</button>
+              </div>
+            </div>
+
+            <div class="title-actions">
+              <button id="btn-play-course" class="cta-btn cta-primary" type="button">
+                PLAY 9-HOLE COURSE
+              </button>
+              <button id="btn-play-endless" class="cta-btn cta-secondary" type="button">
+                ENDLESS BACK-9+
+              </button>
+            </div>
+
+            <div class="title-footer-row">
+              <div class="stat-chip">
+                <span class="stat-chip-label">BEST SCORE</span>
+                <strong id="title-best-score">0</strong>
+              </div>
+              <div class="stat-chip">
+                <span class="stat-chip-label">BEST HOLE</span>
+                <strong id="title-best-hole">—</strong>
+              </div>
+              <button id="btn-wardrobe-gallery" class="stat-chip stat-chip-btn" type="button">
+                <span class="stat-chip-label">DRIP CLOSET</span>
+                <strong id="title-drip-count">0/5</strong>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SWAMP PRO SHOP (BETWEEN HOLES) -->
+        <section id="screen-shop" class="overlay-screen hidden">
+          <div class="modal-card shop-card">
+            <div class="modal-header">
+              <div>
+                <p class="modal-eyebrow" id="shop-cleared-eyebrow">HOLE 1 CLEARED!</p>
+                <h2 class="modal-title">SWAMP PRO SHOP</h2>
+              </div>
+              <div class="bucks-badge" id="shop-bucks">$0</div>
+            </div>
+
+            <div class="hole-summary-bar" id="shop-summary"></div>
+
+            <p class="shop-subtext">
+              Upgrade your Florida drip before teeing off on <strong id="shop-next-hole">Hole 2</strong>:
+            </p>
+
+            <div class="shop-grid" id="shop-grid"></div>
+
+            <div class="modal-footer">
+              <button id="btn-next-hole" class="cta-btn cta-primary" type="button">
+                TEE OFF NEXT HOLE →
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- WARDROBE GALLERY MODAL -->
+        <section id="screen-closet" class="overlay-screen hidden">
+          <div class="modal-card closet-card">
+            <div class="modal-header">
+              <div>
+                <p class="modal-eyebrow">EXTRAORDINARY FASHION</p>
+                <h2 class="modal-title">FLORIDA DRIP CLOSET</h2>
+              </div>
+              <button id="btn-close-closet" class="icon-btn" type="button" aria-label="Close Closet">
+                ✕
+              </button>
+            </div>
+            <p class="shop-subtext">
+              Buy gear in the Swamp Pro Shop during runs to unlock it in your trophy closet!
+            </p>
+            <div class="shop-grid" id="closet-grid"></div>
+          </div>
+        </section>
+
+        <!-- PAUSE MODAL -->
+        <section id="screen-pause" class="overlay-screen hidden">
+          <div class="modal-card pause-card">
+            <h2 class="modal-title">GATOR TIMEOUT</h2>
+            <p class="shop-subtext" id="pause-hole-info">Hole 1 — Gator Bait Warmup</p>
+            <div class="mode-toggle-row">
+              <span class="input-label">SCREEN MODE</span>
+              <div class="segmented" id="pause-orientation-group">
+                <button type="button" class="seg-btn" data-orient="auto">Auto</button>
+                <button type="button" class="seg-btn" data-orient="portrait">Portrait</button>
+                <button type="button" class="seg-btn" data-orient="landscape">Landscape</button>
+              </div>
+            </div>
+            <div class="pause-actions">
+              <button id="btn-resume" class="cta-btn cta-primary" type="button">RESUME WADING</button>
+              <button id="btn-restart" class="cta-btn cta-secondary" type="button">RESTART RUN</button>
+              <button id="btn-quit" class="cta-btn cta-ghost" type="button">MAIN MENU</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- END OF RUN / VICTORY SCORECARD -->
+        <section id="screen-end" class="overlay-screen hidden">
+          <div class="modal-card end-card">
+            <div class="end-hero-header">
+              <img
+                id="end-portrait"
+                class="end-portrait"
+                src="./assets/hero-panicked.jpg"
+                alt="End of run reaction"
+              />
+              <div class="end-headline-wrap">
+                <p class="modal-eyebrow" id="end-eyebrow">FLORIDA HEADLINE</p>
+                <h2 class="modal-title" id="end-title">CHOMPED OUT!</h2>
+                <p class="end-quip" id="end-quip"></p>
+              </div>
+            </div>
+
+            <div class="scorecard-grid">
+              <div class="score-cell">
+                <span>FINAL SCORE</span>
+                <strong id="end-score">0</strong>
+              </div>
+              <div class="score-cell">
+                <span>HOLE REACHED</span>
+                <strong id="end-hole">Hole 1</strong>
+              </div>
+              <div class="score-cell">
+                <span>DISCS SAVED</span>
+                <strong id="end-discs">0</strong>
+              </div>
+              <div class="score-cell">
+                <span>FINAL FIT</span>
+                <strong id="end-outfit">Heart Boxers</strong>
+              </div>
+            </div>
+
+            <div class="end-actions">
+              <button id="btn-continue-endless" class="cta-btn cta-gold hidden" type="button">
+                KEEP GOING: ENDLESS BACK-9+
+              </button>
+              <button id="btn-play-again" class="cta-btn cta-primary" type="button">
+                PLAY AGAIN
+              </button>
+              <div class="end-sub-actions">
+                <button id="btn-share" class="cta-btn cta-secondary" type="button">
+                  SHARE SCORECARD
+                </button>
+                <button id="btn-end-menu" class="cta-btn cta-ghost" type="button">
+                  MENU
+                </button>
+              </div>
+            </div>
+            <p class="share-feedback" id="share-feedback" aria-live="polite"></p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
